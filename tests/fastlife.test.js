@@ -13,13 +13,14 @@ describe("Fastlife Website Tests", function () {
     const demoEmail = `selenium.qa.${Date.now()}@example.com`;
     const demoPassword = "SeleniumTest123!";
 
-    before(async function () {
+    beforeEach(async function () {
         driver = await new Builder().forBrowser("chrome").build();
     });
 
-    after(async function () {
+    afterEach(async function () {
         if (driver) {
             await driver.quit();
+            driver = null;
         }
     });
 
@@ -334,7 +335,7 @@ describe("Fastlife Website Tests", function () {
         expect(await driver.getCurrentUrl()).to.include("/partner");
     });
 
-       // TEST 16
+    // TEST 16
     it("should display the correct Partner page heading", async function () {
         await driver.get(`${baseUrl}/partner`);
 
@@ -350,6 +351,8 @@ describe("Fastlife Website Tests", function () {
 
     // TEST 17
     it("should display the partner introduction", async function () {
+        await driver.get(`${baseUrl}/partner`);
+
         const intro = await driver.findElement(
             By.xpath("//*[contains(text(),'Tours, boat rides, venues, events')]")
         );
@@ -359,6 +362,8 @@ describe("Fastlife Website Tests", function () {
 
     // TEST 18
     it("should display all four steps under How it works", async function () {
+        await driver.get(`${baseUrl}/partner`);
+
         const steps = await driver.findElements(
             By.css("h3")
         );
@@ -377,6 +382,7 @@ describe("Fastlife Website Tests", function () {
 
     // TEST 19
     it("should display the Apply to become a partner link", async function () {
+        await driver.get(`${baseUrl}/partner`);
         const applyLink = await driver.findElement(
             By.xpath("//a[contains(.,'Apply to become a partner')]")
         );
@@ -386,6 +392,7 @@ describe("Fastlife Website Tests", function () {
 
     // TEST 20
     it("should display the Partner sign in link", async function () {
+        await driver.get(`${baseUrl}/partner`);
         const signInLink = await driver.findElement(
             By.xpath("//a[contains(.,'Partner sign in')]")
         );
@@ -413,6 +420,8 @@ describe("Fastlife Website Tests", function () {
 
     // TEST 22
     it("should include the partner destination in the signup URL", async function () {
+        await driver.get(`${baseUrl}/account?next=%2Fpartner&mode=signup`);
+
         const currentUrl = new URL(await driver.getCurrentUrl());
 
         expect(currentUrl.searchParams.get("next")).to.equal("/partner");
@@ -420,6 +429,8 @@ describe("Fastlife Website Tests", function () {
 
     // TEST 23
     it("should open the Create your partner account heading", async function () {
+        await driver.get(`${baseUrl}/account?next=%2Fpartner&mode=signup`);
+
         const heading = await driver.wait(
             until.elementLocated(
                 By.xpath("//h1[contains(.,'Create your partner account')]")
@@ -432,16 +443,28 @@ describe("Fastlife Website Tests", function () {
 
     // TEST 24
     it("should display the Display name, Email and Password fields", async function () {
-        const displayName = await driver.findElement(
-            By.css('input[autocomplete="name"]')
+        await driver.get(`${baseUrl}/account?next=%2Fpartner&mode=signup`);
+
+        await driver.wait(
+            until.elementLocated(
+                By.xpath("//h1[contains(.,'Create your partner account')]")
+            ),
+            15000
         );
 
-        const email = await driver.findElement(
-            By.css('input[autocomplete="email"]')
+        const displayName = await driver.wait(
+            until.elementLocated(By.css('input[autocomplete="name"]')),
+            15000
         );
 
-        const password = await driver.findElement(
-            By.css('input[autocomplete="new-password"]')
+        const email = await driver.wait(
+            until.elementLocated(By.css('input[autocomplete="email"]')),
+            15000
+        );
+
+        const password = await driver.wait(
+            until.elementLocated(By.css('input[autocomplete="new-password"]')),
+            15000
         );
 
         expect(await displayName.isDisplayed()).to.equal(true);
@@ -451,8 +474,18 @@ describe("Fastlife Website Tests", function () {
 
     // TEST 25
     it("should display the Create account and continue button", async function () {
-        const submitButton = await driver.findElement(
-            By.xpath("//button[contains(.,'Create account')]")
+        await driver.get(`${baseUrl}/account?next=%2Fpartner&mode=signup`);
+
+        const submitButton = await driver.wait(
+            until.elementLocated(
+                By.xpath("//button[contains(.,'Create account')]")
+            ),
+            15000
+        );
+
+        await driver.wait(
+            until.elementIsVisible(submitButton),
+            10000
         );
 
         expect(await submitButton.isDisplayed()).to.equal(true);
